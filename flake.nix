@@ -1,0 +1,96 @@
+{
+    inputs = { } ;
+    outputs =
+        { self } :
+            {
+                lib =
+                    { input ? x : x , output ? x : x } :
+                        let
+                            implementation =
+                                { lib , pkgs , ... } @module :
+                                    let
+                                        identified = input module ;
+                                        in
+                                            with identified ;
+                                                {
+                                                    options.git-utilities =
+                                                        {
+                                                            baseline =
+                                                                lib.mkOption
+                                                                    {
+                                                                        default =
+                                                                            { main , remote , scratch } :
+                                                                                pkgs.writeShellApplication
+                                                                                    {
+                                                                                        name = "baseline" ;
+                                                                                        runtimeInputs = [ pkgs.git pkgs.libuuid ] ;
+                                                                                        text =
+                                                                                            ''
+                                                                                                STATUS="$( git status --porcelain )" || exit 9
+                                                                                                if [[ -n "$STATUS" ]]
+                                                                                                then
+                                                                                                    echo "Working tree is not clean; aborting." >&2
+                                                                                                    exit 1
+                                                                                                fi
+                                                                                                git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ main }"
+                                                                                                UUID="$( uuidgen )"
+                                                                                                git switch --create "${ scratch }$UUID" "${ remote }/${ main }"
+                                                                                            '' ;
+                                                                                    } ;
+                                                                        type = lib.types.functionTo lib.types.package ;
+                                                                    } ;
+                                                            post-commit =
+                                                                lib.mkOption
+                                                                    {
+                                                                        default =
+                                                                            { remote , sleep } :
+                                                                                pkgs.writeShellApplication
+                                                                                    {
+                                                                                        name = "post-commit" ;
+                                                                                        runtimeInputs = [ pkgs.coreutils pkgs.git ] ;
+                                                                                        text =
+                                                                                            ''
+                                                                                                while ! git push "${ remote }" HEAD
+                                                                                                do
+                                                                                                    sleep "${ builtins.toString sleep }"
+                                                                                                done
+                                                                                            '' ;
+                                                                                    } ;
+                                                                        type = lib.types.functionTo lib.types.package ;
+                                                                    } ;
+                                                            preparation =
+                                                                lib.mkOption
+                                                                    {
+                                                                        default =
+                                                                            { main , preparation , remote } :
+                                                                                pkgs.writeShellApplication
+                                                                                    {
+                                                                                        name = "preparation" ;
+                                                                                        runtimeInputs = [ pkgs.git pkgs.libuuid ] ;
+                                                                                        text =
+                                                                                            ''
+                                                                                                STATUS="$( git status --porcelain )" || exit 9
+                                                                                                if [[ -n "$STATUS" ]]
+                                                                                                then
+                                                                                                    echo "Working tree is not clean; aborting." >&2
+                                                                                                    exit 1
+                                                                                                fi
+                                                                                                UUID="$( uuidgen )"
+                                                                                                git switch --create "${ preparation }/$UUID"
+                                                                                                git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ main }"
+                                                                                                git rebase -i "${ remote }/${ main }"
+                                                                                                git push "${ remote }" HEAD:"${ preparation }$UUID"
+                                                                                            '' ;
+                                                                                    } ;
+                                                                        type = lib.types.functionTo lib.types.package ;
+                                                                    } ;
+                                                        } ;
+                                                } ;
+                            in
+                                {
+                                    check = check ;
+                                    checks = checks ;
+                                    implementation = implementation ;
+                                } ;
+            } ;
+}
