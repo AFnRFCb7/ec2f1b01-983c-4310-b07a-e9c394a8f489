@@ -100,6 +100,31 @@
                                                                                     } ;
                                                                         type = lib.types.functionTo lib.types.package ;
                                                                     } ;
+                                                            scratch =
+                                                                lib.mkOption
+                                                                    {
+                                                                        default =
+                                                                            { target } :
+                                                                                pkgs.writeShellApplication
+                                                                                    {
+                                                                                        name = "scratch" ;
+                                                                                        runtimeInputs = [ pkgs.git ] ;
+                                                                                        text =
+                                                                                            ''
+                                                                                                UNTRACKED="$( git ls-files --others --exclude-standard )" || exit 9
+                                                                                                if [[ -n "$UNTRACKED" ]]
+                                                                                                then
+                                                                                                    echo "Working tree is not clean; aborting." >&2
+                                                                                                    exit 1
+                                                                                                fi
+                                                                                                git commit -a --verbose
+                                                                                                git fetch origin "${ target }"
+                                                                                                git rebase "origin/${ target }"
+                                                                                            '' ;
+                                                                                    } ;
+                                                                        type = lib.types.functionTo
+                                                                        lib.types.package ;
+                                                                    } ;
                                                         } ;
                                                 } ;
                             in
