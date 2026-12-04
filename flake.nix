@@ -1,3 +1,4 @@
+# fdf0f457-5a95-4d19-9d11-f338d750e895
 {
     inputs = { } ;
     outputs =
@@ -105,7 +106,7 @@
                             in
                                 {
                                     check = check ;
-                                    checks = system : runNixosTest : { } ;
+                                    checks = system : runNixOSTest : { easy = check system runNixOSTest { pass = true ; } ; } ;
                                     implementation = implementation ;
                                 } ;
             } ;
