@@ -104,7 +104,7 @@
                                                                 lib.mkOption
                                                                     {
                                                                         default =
-                                                                            { target } :
+                                                                            { remote , target } :
                                                                                 pkgs.writeShellApplication
                                                                                     {
                                                                                         name = "scratch" ;
@@ -118,8 +118,8 @@
                                                                                                     exit 1
                                                                                                 fi
                                                                                                 git commit -a --verbose
-                                                                                                git fetch origin "${ target }"
-                                                                                                git rebase "origin/${ target }"
+                                                                                                git fetch "${ remote }" "${ target }"
+                                                                                                git rebase "${ remote }/${ target }"
                                                                                             '' ;
                                                                                     } ;
                                                                         type = lib.types.functionTo
