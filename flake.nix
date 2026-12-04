@@ -92,7 +92,7 @@
                                                                                                     exit 1
                                                                                                 fi
                                                                                                 UUID="$( uuidgen )"
-                                                                                                git switch --create "${ preparation }/$UUID"
+                                                                                                git switch --create "${ preparation }$UUID"
                                                                                                 git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ main }"
                                                                                                 git rebase -i "${ remote }/${ main }"
                                                                                                 git push "${ remote }" HEAD:"${ preparation }$UUID"
