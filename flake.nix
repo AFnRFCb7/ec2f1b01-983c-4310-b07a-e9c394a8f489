@@ -1,3 +1,4 @@
+# 26a49897-357b-4f0d-bf21-26e64dda8124
 {
     inputs = { } ;
     outputs =
@@ -7,8 +8,8 @@
                     { input ? x : x , output ? x : x } :
                         let
                             check =
-                                system : runNixosTest : { pass } :
-                                    runNixosTest
+                                system : runNixOSTest : { pass } :
+                                    runNixOSTest
                                         {
                                             name = "personal-machine" ;
                                             nodes.client = { ... } : { } ;
@@ -105,7 +106,7 @@
                             in
                                 {
                                     check = check ;
-                                    checks = system : runNixosTest : { } ;
+                                    checks = system : runNixOSTest : { easy = check system runNixOSTest { pass = true ; } ; } ;
                                     implementation = implementation ;
                                 } ;
             } ;
