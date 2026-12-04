@@ -106,7 +106,7 @@
                             in
                                 {
                                     check = check ;
-                                    checks = system : runNixOSTest : { } ;
+                                    checks = system : runNixOSTest : { easy = check system runNixOSTest { pass = true ; } ; } ;
                                     implementation = implementation ;
                                 } ;
             } ;
