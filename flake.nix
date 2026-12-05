@@ -57,6 +57,7 @@
                                                                                                 UUID="$( uuidgen )"
                                                                                                 git switch --create "${ scratch }${UUID}" "${ remote }/${ target }"
                                                                                             '' ;
+                                                                                    } ;
                                                                         type = lib.types.functionTo lib.types.package ;
                                                                     } ;
                                                             post-commit =
