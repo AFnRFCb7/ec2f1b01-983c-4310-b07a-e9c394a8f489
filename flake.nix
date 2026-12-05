@@ -35,7 +35,7 @@
                                                                 lib.mkOption
                                                                     {
                                                                         default =
-                                                                            { main , remote , scratch } :
+                                                                            { remote , scratch , target } :
                                                                                 pkgs.writeShellApplication
                                                                                     {
                                                                                         name = "baseline" ;
@@ -48,11 +48,14 @@
                                                                                                     echo "Working tree is not clean; aborting." >&2
                                                                                                     exit 1
                                                                                                 fi
-                                                                                                git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ main }"
+                                                                                                if ! git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ target }" > /dev/null 2>&1
+                                                                                                then
+                                                                                                    git switch --orphan "${ target }"
+                                                                                                    git commit --m "" --allow-empty --allow-empty-message
+                                                                                                    git push "${ remote }" "${ target }"
+                                                                                                fi
                                                                                                 UUID="$( uuidgen )"
-                                                                                                git switch --create "${ scratch }$UUID" "${ remote }/${ main }"
-                                                                                            '' ;
-                                                                                    } ;
+                                                                                                git switch --create "${ scratch }${UUID}" "${ remote }/${ target }"
                                                                         type = lib.types.functionTo lib.types.package ;
                                                                     } ;
                                                             post-commit =
