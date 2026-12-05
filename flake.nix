@@ -55,7 +55,7 @@
                                                                                                     git push "${ remote }" "${ target }"
                                                                                                 fi
                                                                                                 UUID="$( uuidgen )"
-                                                                                                git switch --create "${ scratch }${UUID}" "${ remote }/${ target }"
+                                                                                                git switch --create "${ scratch }$UUID" "${ remote }/${ target }"
                                                                                             '' ;
                                                                                     } ;
                                                                         type = lib.types.functionTo lib.types.package ;
