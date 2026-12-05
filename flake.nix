@@ -48,7 +48,7 @@
                                                                                                     echo "Working tree is not clean; aborting." >&2
                                                                                                     exit 1
                                                                                                 fi
-                                                                                                if ! git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ target }" > /dev/null 2>&1
+                                                                                                if ! git fetch "${ remote }" "+${ target }:refs/remotes/${ remote }/${ target }" > /dev/null 2>&1
                                                                                                 then
                                                                                                     git switch --orphan "${ target }"
                                                                                                     git commit --m "" --allow-empty --allow-empty-message
@@ -83,7 +83,7 @@
                                                                 lib.mkOption
                                                                     {
                                                                         default =
-                                                                            { main , preparation , remote } :
+                                                                            { preparation , remote , target } :
                                                                                 pkgs.writeShellApplication
                                                                                     {
                                                                                         name = "preparation" ;
@@ -98,8 +98,8 @@
                                                                                                 fi
                                                                                                 UUID="$( uuidgen )"
                                                                                                 git switch --create "${ preparation }$UUID"
-                                                                                                git fetch "${ remote }" "+${ main }:refs/remotes/${ remote }/${ main }"
-                                                                                                git rebase -i "${ remote }/${ main }"
+                                                                                                git fetch "${ remote }" "+${ target }:refs/remotes/${ remote }/${ target }"
+                                                                                                git rebase -i "${ remote }/${ target }"
                                                                                                 git push "${ remote }" HEAD:"${ preparation }$UUID"
                                                                                             '' ;
                                                                                     } ;
