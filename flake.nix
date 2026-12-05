@@ -83,7 +83,7 @@
                                                                 lib.mkOption
                                                                     {
                                                                         default =
-                                                                            { preparation , remote , target } :
+                                                                            { preparation , remote , scratch , target } :
                                                                                 pkgs.writeShellApplication
                                                                                     {
                                                                                         name = "preparation" ;
